@@ -1,0 +1,118 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      # Discover services automatically, but we declare explicit routes below
+      # for clarity, prefix rewriting and fine-grained control.
+      discovery:
+        locator:
+          enabled: false
+      # Global CORS so the SPA/front-end can call the gateway only.
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+      routes:
+        # -------- Auth service --------
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=1          # /api/auth/login -> /auth/login
+
+        # -------- Employee service --------
+        - id: employee-service
+          uri: lb://employee-service
+          predicates:
+            - Path=/api/employees/**
+          filters:
+            - StripPrefix=1
+
+        # -------- Department service --------
+        - id: department-service
+          uri: lb://department-service
+          predicates:
+            - Path=/api/departments/**
+          filters:
+            - StripPrefix=1
+
+        # -------- Payroll service --------
+        - id: payroll-service
+          uri: lb://payroll-service
+          predicates:
+            - Path=/api/payroll/**
+          filters:
+            - StripPrefix=1
+
+        # -------- Leave service --------
+        - id: leave-service
+          uri: lb://leave-service
+          predicates:
+            - Path=/api/leaves/**
+          filters:
+            - StripPrefix=1
+
+        # -------- Notification service --------
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/**
+          filters:
+            - StripPrefix=1
+
+ems:
+  security:
+    jwt:
+      # MUST match auth-service's jwt.secret default (and JWT_SECRET env). Same
+      # raw string is HMAC-signing key on both sides.
+      secret: ${JWT_SECRET:ZW1zLWF1dGgtc2VydmljZS1zdXBlci1zZWNyZXQta2V5LWZvci1qd3Qtc2lnbmluZy1jaGFuZ2UtaW4tcHJvZHVjdGlvbg}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,gateway
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URI:http://localhost:9411/api/v2/spans}
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+
+---
+# ------------------------------------------------------------------
+# Docker profile
+# ------------------------------------------------------------------
+spring:
+  config:
+    activate:
+      on-profile: docker
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka
+management:
+  zipkin:
+    tracing:
+      endpoint: http://zipkin:9411/api/v2/spans

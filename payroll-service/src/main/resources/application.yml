@@ -1,0 +1,93 @@
+server:
+  port: ${SERVER_PORT:8084}
+
+spring:
+  application:
+    name: payroll-service
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/payroll_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+
+# Eureka service discovery
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+
+# Actuator + Prometheus
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  # Distributed tracing
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URI:http://localhost:9411/api/v2/spans}
+
+# Swagger / OpenAPI
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Payroll domain configuration (percentages expressed as decimals)
+payroll:
+  hra-rate: 0.20        # House Rent Allowance = 20% of basic salary
+  other-allowance-rate: 0.10  # Additional allowances = 10% of basic salary
+  tax-rate: 0.10        # Tax = 10% of (basic + allowances + bonus)
+  default-bonus: 0.00   # Default bonus when none supplied
+
+logging:
+  level:
+    com.ems.payroll: INFO
+
+---
+# Docker profile: point to container hostnames
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: ${DB_URL:jdbc:mysql://mysql:3306/payroll_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://eureka-server:8761/eureka}
+
+management:
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URI:http://zipkin:9411/api/v2/spans}

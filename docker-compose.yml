@@ -1,0 +1,188 @@
+# =============================================================================
+# Employee Management System - full stack orchestration
+#
+#   docker compose up --build          # start everything with one command
+#   docker compose down -v             # stop and wipe volumes
+#
+# Boot order is enforced with healthchecks + depends_on:
+#   mysql + zipkin  ->  eureka-server  ->  business services  ->  api-gateway
+# Only the api-gateway (8080), eureka dashboard (8761) and the observability
+# UIs are published to the host. Business services are reachable *only* through
+# the gateway, satisfying the "no direct access" requirement.
+# =============================================================================
+services:
+
+  # --------------------------- Infrastructure ---------------------------
+  mysql:
+    image: mysql:8.4
+    container_name: ems-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      # Databases are auto-created by each service via
+      # createDatabaseIfNotExist=true, so no init script is required.
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [ ems-net ]
+
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: ems-zipkin
+    ports:
+      - "9411:9411"
+    networks: [ ems-net ]
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: ems-prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks: [ ems-net ]
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: ems-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    ports:
+      - "3000:3000"
+    depends_on: [ prometheus ]
+    networks: [ ems-net ]
+
+  # --------------------------- Service discovery ---------------------------
+  eureka-server:
+    build: ./eureka-server
+    container_name: ems-eureka
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks: [ ems-net ]
+
+  # --------------------------- Business services ---------------------------
+  auth-service:
+    build: ./auth-service
+    container_name: ems-auth
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_URI: http://eureka-server:8761/eureka
+      ZIPKIN_URI: http://zipkin:9411/api/v2/spans
+      DB_URL: jdbc:mysql://mysql:3306/auth_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: root
+      DB_PASSWORD: root
+      JWT_SECRET: ${JWT_SECRET:-ZW1zLWF1dGgtc2VydmljZS1zdXBlci1zZWNyZXQta2V5LWZvci1qd3Qtc2lnbmluZy1jaGFuZ2UtaW4tcHJvZHVjdGlvbg}
+    depends_on:
+      mysql: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+    networks: [ ems-net ]
+
+  department-service:
+    build: ./department-service
+    container_name: ems-department
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_URI: http://eureka-server:8761/eureka
+      ZIPKIN_URI: http://zipkin:9411/api/v2/spans
+      DB_URL: jdbc:mysql://mysql:3306/department_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: root
+      DB_PASSWORD: root
+    depends_on:
+      mysql: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+    networks: [ ems-net ]
+
+  employee-service:
+    build: ./employee-service
+    container_name: ems-employee
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_URI: http://eureka-server:8761/eureka
+      ZIPKIN_URI: http://zipkin:9411/api/v2/spans
+      DB_URL: jdbc:mysql://mysql:3306/employee_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: root
+      DB_PASSWORD: root
+    depends_on:
+      mysql: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+    networks: [ ems-net ]
+
+  payroll-service:
+    build: ./payroll-service
+    container_name: ems-payroll
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_URI: http://eureka-server:8761/eureka
+      ZIPKIN_URI: http://zipkin:9411/api/v2/spans
+      DB_URL: jdbc:mysql://mysql:3306/payroll_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: root
+      DB_PASSWORD: root
+    depends_on:
+      mysql: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+    networks: [ ems-net ]
+
+  leave-service:
+    build: ./leave-service
+    container_name: ems-leave
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_URI: http://eureka-server:8761/eureka
+      ZIPKIN_URI: http://zipkin:9411/api/v2/spans
+      DB_URL: jdbc:mysql://mysql:3306/leave_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: root
+      DB_PASSWORD: root
+    depends_on:
+      mysql: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+    networks: [ ems-net ]
+
+  notification-service:
+    build: ./notification-service
+    container_name: ems-notification
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_URI: http://eureka-server:8761/eureka
+      ZIPKIN_URI: http://zipkin:9411/api/v2/spans
+      DB_URL: jdbc:mysql://mysql:3306/notification_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: root
+      DB_PASSWORD: root
+    depends_on:
+      mysql: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+    networks: [ ems-net ]
+
+  # --------------------------- Edge ---------------------------
+  api-gateway:
+    build: ./api-gateway
+    container_name: ems-gateway
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      EUREKA_URI: http://eureka-server:8761/eureka
+      ZIPKIN_URI: http://zipkin:9411/api/v2/spans
+      JWT_SECRET: ${JWT_SECRET:-ZW1zLWF1dGgtc2VydmljZS1zdXBlci1zZWNyZXQta2V5LWZvci1qd3Qtc2lnbmluZy1jaGFuZ2UtaW4tcHJvZHVjdGlvbg}
+    ports:
+      - "8080:8080"
+    depends_on:
+      eureka-server: { condition: service_healthy }
+    networks: [ ems-net ]
+
+networks:
+  ems-net:
+    driver: bridge
+
+volumes:
+  mysql-data:

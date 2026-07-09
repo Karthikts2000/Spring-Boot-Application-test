@@ -1,0 +1,37 @@
+# ---- Maven / build ----
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+build/
+*.jar
+*.war
+
+# ---- IDE ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# ---- Logs / temp ----
+*.log
+logs/
+*.tmp
+README.md.readme-agent-backup
+.agents/doc-sync-report.md
+.agents/codex-handoff.md
+run-logs/doc-sync-context.md
+run-logs/doc-sync-report.md
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- Secrets / local overrides ----
+*.env
+application-local.yml

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <!--
+        Log pattern includes:
+          - [%X{correlationId}] : the correlation id injected by CorrelationIdFilter
+          - [%X{traceId}/%X{spanId}] : distributed tracing ids from Micrometer/Brave
+    -->
+    <property name="LOG_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight(%-5level) [${spring.application.name:-notification-service}] [%X{correlationId:-}] [%X{traceId:-},%X{spanId:-}] %cyan(%logger{36}) - %msg%n"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+    <logger name="com.ems.notification" level="INFO"/>
+</configuration>

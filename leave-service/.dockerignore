@@ -1,0 +1,12 @@
+target/
+*.iml
+.idea/
+.vscode/
+.git/
+.gitignore
+*.md
+logs/
+*.log
+.mvn/
+mvnw
+mvnw.cmd

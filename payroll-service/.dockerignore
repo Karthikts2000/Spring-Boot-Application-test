@@ -1,0 +1,13 @@
+target/
+!target/*.jar
+.git/
+.gitignore
+.idea/
+*.iml
+*.log
+.mvn/
+mvnw
+mvnw.cmd
+README.md
+Dockerfile
+.dockerignore
