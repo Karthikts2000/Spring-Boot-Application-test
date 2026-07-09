@@ -10,7 +10,7 @@ scrape_configs:
     static_configs:
       - targets:
           - 'api-gateway:8080'
-          - 'eureka-server:8761'
+          - 'eureka-server:8763'
           - 'auth-service:8081'
           - 'employee-service:8082'
           - 'department-service:8083'

@@ -19,7 +19,7 @@ flowchart TB
         NOTIF["Notification Service :8086<br/>notification_db"]
     end
 
-    EUREKA["Eureka Server :8761<br/>Service Discovery"]
+    EUREKA["Eureka Server :8763<br/>Service Discovery"]
 
     subgraph Data["Persistence"]
         MYSQL[("MySQL 8<br/>one schema per service")]

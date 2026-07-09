@@ -193,12 +193,34 @@ function Get-MissingJavadocs {
     return $findings
 }
 
+function Get-ChangeSummary {
+    param([string[]]$Paths)
+
+    if ($Paths.Count -eq 0) {
+        return ""
+    }
+
+    $diffText = Invoke-GitText -Arguments (@("diff", "--cached", "--unified=0", "--") + $Paths)
+    if ([string]::IsNullOrWhiteSpace($diffText)) {
+        if ($Hook -eq "manual") {
+            $diffText = Invoke-GitText -Arguments (@("diff", "--unified=0", "--") + $Paths)
+        }
+    }
+
+    if ([string]::IsNullOrWhiteSpace($diffText)) {
+        return ""
+    }
+
+    return $diffText
+}
+
 function Write-ContextFile {
     param(
         [string[]]$ChangedFiles,
         [string[]]$RelevantFiles,
         [bool]$ReadmeTouched,
-        [System.Collections.Generic.List[object]]$JavadocFindings
+        [System.Collections.Generic.List[object]]$JavadocFindings,
+        [string]$ChangeSummary
     )
 
     New-Item -ItemType Directory -Path $runLogDir -Force | Out-Null
@@ -255,10 +277,22 @@ function Write-ContextFile {
     }
 
     [void]$builder.AppendLine()
+    [void]$builder.AppendLine("## Relevant Diff")
+    [void]$builder.AppendLine()
+    if ([string]::IsNullOrWhiteSpace($ChangeSummary)) {
+        [void]$builder.AppendLine("No diff summary was captured.")
+    }
+    else {
+        [void]$builder.AppendLine('```diff')
+        [void]$builder.AppendLine($ChangeSummary.TrimEnd())
+        [void]$builder.AppendLine('```')
+    }
+
+    [void]$builder.AppendLine()
     [void]$builder.AppendLine("## Suggested Agent Invocation")
     [void]$builder.AppendLine()
-    [void]$builder.AppendLine("Copilot: select the `Documentation Sync` custom agent and say `sync docs for run-logs/doc-sync-context.md`.")
-    [void]$builder.AppendLine("Claude: run `/doc-sync` and point it at `run-logs/doc-sync-context.md`.")
+    [void]$builder.AppendLine('Copilot: select the `Documentation Sync` custom agent and say `sync docs for run-logs/doc-sync-context.md`.')
+    [void]$builder.AppendLine('Claude: run `/doc-sync` and point it at `run-logs/doc-sync-context.md`.')
 
     if (-not [string]::IsNullOrWhiteSpace($promptText)) {
         [void]$builder.AppendLine()
@@ -353,8 +387,9 @@ try {
 
     $readmeTouched = $changedFiles -contains "README.md"
     $javadocFindings = Get-MissingJavadocs -Paths $relevantFiles
+    $changeSummary = Get-ChangeSummary -Paths $relevantFiles
 
-    Write-ContextFile -ChangedFiles $changedFiles -RelevantFiles $relevantFiles -ReadmeTouched $readmeTouched -JavadocFindings $javadocFindings
+    Write-ContextFile -ChangedFiles $changedFiles -RelevantFiles $relevantFiles -ReadmeTouched $readmeTouched -JavadocFindings $javadocFindings -ChangeSummary $changeSummary
 
     if ($relevantFiles.Count -eq 0) {
         Write-Host "Doc sync check: no documentation-relevant implementation changes detected."

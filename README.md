@@ -16,7 +16,7 @@ containerization.
 
 | Service | Port | Database | Responsibility |
 |---|---|---|---|
-| **eureka-server** | 8761 | — | Service registry / discovery |
+| **eureka-server** | 8763 | — | Service registry / discovery |
 | **api-gateway** | 8080 | — | Single entry point, JWT validation, routing, logging |
 | **auth-service** | 8081 | `auth_db` | Registration, login, JWT issuance & validation, roles |
 | **employee-service** | 8082 | `employee_db` | Employee CRUD, search, pagination; Feign → department |
@@ -27,7 +27,7 @@ containerization.
 
 **Observability:** Zipkin `9411`, Prometheus `9090`, Grafana `3000`.
 
-Only **8080** (gateway) and **8761** (Eureka dashboard) are meant for external use.
+Only **8080** (gateway) and **8763** (Eureka dashboard) are meant for external use.
 Business services are reachable **only** through the gateway.
 
 ---
@@ -71,7 +71,7 @@ Then open:
 
 | UI | URL |
 |---|---|
-| Eureka dashboard | http://localhost:8761 |
+| Eureka dashboard | http://localhost:8763 |
 | API Gateway | http://localhost:8080 |
 | Zipkin | http://localhost:9411 |
 | Prometheus | http://localhost:9090 |

@@ -6,7 +6,7 @@
 #
 # Boot order is enforced with healthchecks + depends_on:
 #   mysql + zipkin  ->  eureka-server  ->  business services  ->  api-gateway
-# Only the api-gateway (8080), eureka dashboard (8761) and the observability
+# Only the api-gateway (8080), eureka dashboard (8763) and the observability
 # UIs are published to the host. Business services are reachable *only* through
 # the gateway, satisfying the "no direct access" requirement.
 # =============================================================================
@@ -65,9 +65,9 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: docker
     ports:
-      - "8761:8761"
+      - "8763:8763"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8763/actuator/health"]
       interval: 15s
       timeout: 5s
       retries: 10
@@ -79,7 +79,7 @@ services:
     container_name: ems-auth
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      EUREKA_URI: http://eureka-server:8761/eureka
+      EUREKA_URI: http://eureka-server:8763/eureka
       ZIPKIN_URI: http://zipkin:9411/api/v2/spans
       DB_URL: jdbc:mysql://mysql:3306/auth_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: root
@@ -95,7 +95,7 @@ services:
     container_name: ems-department
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      EUREKA_URI: http://eureka-server:8761/eureka
+      EUREKA_URI: http://eureka-server:8763/eureka
       ZIPKIN_URI: http://zipkin:9411/api/v2/spans
       DB_URL: jdbc:mysql://mysql:3306/department_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: root
@@ -110,7 +110,7 @@ services:
     container_name: ems-employee
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      EUREKA_URI: http://eureka-server:8761/eureka
+      EUREKA_URI: http://eureka-server:8763/eureka
       ZIPKIN_URI: http://zipkin:9411/api/v2/spans
       DB_URL: jdbc:mysql://mysql:3306/employee_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: root
@@ -125,7 +125,7 @@ services:
     container_name: ems-payroll
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      EUREKA_URI: http://eureka-server:8761/eureka
+      EUREKA_URI: http://eureka-server:8763/eureka
       ZIPKIN_URI: http://zipkin:9411/api/v2/spans
       DB_URL: jdbc:mysql://mysql:3306/payroll_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: root
@@ -140,7 +140,7 @@ services:
     container_name: ems-leave
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      EUREKA_URI: http://eureka-server:8761/eureka
+      EUREKA_URI: http://eureka-server:8763/eureka
       ZIPKIN_URI: http://zipkin:9411/api/v2/spans
       DB_URL: jdbc:mysql://mysql:3306/leave_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: root
@@ -155,7 +155,7 @@ services:
     container_name: ems-notification
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      EUREKA_URI: http://eureka-server:8761/eureka
+      EUREKA_URI: http://eureka-server:8763/eureka
       ZIPKIN_URI: http://zipkin:9411/api/v2/spans
       DB_URL: jdbc:mysql://mysql:3306/notification_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: root
@@ -171,7 +171,7 @@ services:
     container_name: ems-gateway
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      EUREKA_URI: http://eureka-server:8761/eureka
+      EUREKA_URI: http://eureka-server:8763/eureka
       ZIPKIN_URI: http://zipkin:9411/api/v2/spans
       JWT_SECRET: ${JWT_SECRET:-ZW1zLWF1dGgtc2VydmljZS1zdXBlci1zZWNyZXQta2V5LWZvci1qd3Qtc2lnbmluZy1jaGFuZ2UtaW4tcHJvZHVjdGlvbg}
     ports:

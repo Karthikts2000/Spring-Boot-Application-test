@@ -79,8 +79,8 @@ if (Test-Port 3306) {
 
 # ---- 2) Eureka ----
 Write-Host "[2/4] Eureka server..."
-Start-Jar "eureka-server" "eureka-server" 8761 "320m"
-Wait-Health "eureka-server" 8761 | Out-Null
+Start-Jar "eureka-server" "eureka-server" 8763 "320m"
+Wait-Health "eureka-server" 8763 | Out-Null
 
 # ---- 3) Business + auth services ----
 Write-Host "[3/4] Business services..."
@@ -101,7 +101,7 @@ $svc = [ordered]@{ "auth"=8081; "department"=8083; "employee"=8082; "payroll"=80
 foreach ($k in $svc.Keys) { Wait-Health $k $svc[$k] 60 | Out-Null }
 
 Write-Host "`n=== EMS is up ===" -ForegroundColor Cyan
-Write-Host "  Eureka dashboard : http://localhost:8761"
+Write-Host "  Eureka dashboard : http://localhost:8763"
 Write-Host "  API Gateway      : http://localhost:8080  (single entry point, /api/**)"
 Write-Host "  Swagger (example): http://localhost:8081/swagger-ui.html"
 Write-Host "  Default admin    : admin / Admin@123"
