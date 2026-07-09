@@ -16,6 +16,11 @@ Your job is to keep documentation aligned with implementation changes in this Sp
 - Add or refresh Javadoc for changed public Java types and public methods when comments are missing or stale.
 - Keep documentation minimal, specific, and consistent with the code.
 
+## Mandatory Rules (never skip these)
+
+- **Port change rule:** If ANY `application*.yml` or `application*.properties` file has a `server.port` or `SERVER_PORT` change in the diff, you MUST update the port value in the `## 1. Services & Ports` table in `README.md`. This is never optional. Do not mark README as up-to-date if the port in the table does not match the port in the config file.
+- **Verify before deciding no-op:** Before concluding that no README change is needed, read the current `README.md` section that relates to the changed file and confirm the values literally match. Do not rely on memory or assumption.
+
 ## Constraints
 
 - Do not invent endpoints, configuration keys, ports, roles, or runtime behavior.

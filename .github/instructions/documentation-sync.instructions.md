@@ -10,3 +10,4 @@ description: "Use when updating README.md, architecture docs, or Javadoc after J
 - Update only the sections affected by the change set. Avoid full-document rewrites.
 - Preserve the current README structure and tone unless the existing section is clearly incorrect.
 - If a change is implementation-only and does not affect public behavior, setup, architecture, or public Java API documentation, explain that no doc edit is needed.
+- **MANDATORY — Port changes:** When `server.port` changes in any `application*.yml` or `application*.properties`, always update the matching row in the `## 1. Services & Ports` table in `README.md`. Read the current table value and the new config value and confirm they match before reporting no-op. Never skip this check.
