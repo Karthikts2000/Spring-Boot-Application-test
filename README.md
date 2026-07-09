@@ -152,7 +152,8 @@ downstream services via `X-Auth-User` / `X-Auth-Role` headers.
 | Employees | `GET /api/employees?page=&size=&sort=` | Paginated + sorted |
 | Employees | `GET /api/employees/{id}` | Enriched with department (Feign) |
 | Employees | `GET /api/employees/search?keyword=` | Search |
-| Employees | `PUT /api/employees/{id}` | Update (delete endpoint currently disabled) |
+| Employees | `PUT /api/employees/{id}` | Update |
+| Employees | `DELETE /api/employees/{id}` | Delete |
 | Departments | `POST/GET/GET{id}/PUT{id}/DELETE{id} /api/departments` | CRUD |
 | Payroll | `POST /api/payroll` | Generate + calculate |
 | Payroll | `GET /api/payroll/employee/{employeeId}` | History |
