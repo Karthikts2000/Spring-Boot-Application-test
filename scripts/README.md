@@ -13,18 +13,17 @@ What is not supported here is a direct, headless invocation of the VS Code Copil
 
 ## Files
 
-- `scripts/install-doc-sync-hooks.ps1`: installs `pre-commit`, `pre-push`, and `post-merge` hooks.
-- `scripts/run-doc-sync-check.ps1`: detects changed files, flags possible README drift, and writes a context report.
-- `scripts/doc-sync-agent-prompt.md`: reusable prompt text for Copilot or Claude.
+- `.github/scripts/install-doc-sync-hooks.ps1`: installs `pre-commit`, `pre-push`, and `post-merge` hooks.
+- `.github/scripts/run-doc-sync-check.ps1`: detects changed files, flags possible README drift, and writes a context report.
+- `.github/scripts/doc-sync-agent-prompt.md`: reusable prompt text for Copilot or Claude.
 - `.github/agents/doc-sync.agent.md`: Copilot custom agent.
 - `.claude/skills/doc-sync/SKILL.md`: Claude skill with the same workflow.
 
 ## Install
-
 From the project root:
 
 ```powershell
-.\scripts\install-doc-sync-hooks.ps1
+.\.github\scripts\install-doc-sync-hooks.ps1
 ```
 
 Use `-Force` if you want to replace existing hooks.
