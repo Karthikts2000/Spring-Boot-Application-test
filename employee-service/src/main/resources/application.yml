@@ -1,5 +1,5 @@
 server:
-  port: ${SERVER_PORT:9082}
+  port: ${SERVER_PORT:7082}
 
 spring:
   application:
