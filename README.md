@@ -19,7 +19,7 @@ containerization.
 | **eureka-server** | 8763 | — | Service registry / discovery |
 | **api-gateway** | 8080 | — | Single entry point, JWT validation, routing, logging |
 | **auth-service** | 8099 | `auth_db` | Registration, login, JWT issuance & validation, roles |
-| **employee-service** | 7082 | `employee_db` | Employee CRUD, search, pagination; Feign → department |
+| **employee-service** | 5000 | `employee_db` | Employee CRUD, search, pagination; Feign → department |
 | **department-service** | 8083 | `department_db` | Department CRUD |
 | **payroll-service** | 8084 | `payroll_db` | Payroll generation & salary calculation; Feign → employee |
 | **leave-service** | 9085 | `leave_db` | Apply/approve/reject leave, balances; Feign → employee |
