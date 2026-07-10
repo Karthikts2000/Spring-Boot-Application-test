@@ -1,7 +1,3 @@
-# Documentation Sync Agent - Team Explainer
-
-This document is a short, presentation-friendly explanation of our Documentation Sync Agent.
-
 ## 1) What this agent is
 
 The Documentation Sync Agent is an automation assistant in this repository that keeps implementation and documentation aligned.

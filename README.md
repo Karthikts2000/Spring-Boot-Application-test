@@ -22,7 +22,7 @@ containerization.
 | **employee-service** | 5000 | `employee_db` | Employee CRUD, search, pagination; Feign → department |
 | **department-service** | 8083 | `department_db` | Department CRUD |
 | **payroll-service** | 8084 | `payroll_db` | Payroll generation & salary calculation; Feign → employee |
-| **leave-service** | 9085 | `leave_db` | Apply/approve/reject leave, balances; Feign → employee |
+| **leave-service** | 8085 | `leave_db` | Apply/approve/reject leave, balances; Feign → employee |
 | **notification-service** | 8087 | `notification_db` | Event-driven notifications (RabbitMQ/Kafka-ready) |
 
 **Observability:** Zipkin `9411`, Prometheus `9090`, Grafana `3000`.
