@@ -30,9 +30,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * REST endpoints for employee management, rooted at {@code /employees}.
- */
+
 @Slf4j
 @RestController
 @RequestMapping("/employees")

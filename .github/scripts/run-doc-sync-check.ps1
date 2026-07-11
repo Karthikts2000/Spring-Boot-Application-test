@@ -1,7 +1,7 @@
 param(
     [ValidateSet("manual", "pre-commit", "pre-push", "post-merge")]
     [string]$Hook = "manual",
-    [switch]$NoFail
+    [switch]$NoFail 
 )
 
 $ErrorActionPreference = "Stop"
