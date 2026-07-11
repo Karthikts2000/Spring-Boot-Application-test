@@ -173,10 +173,6 @@ public class LeaveServiceImpl implements LeaveService {
         return ChronoUnit.DAYS.between(r.getStartDate(), r.getEndDate()) + 1;
     }
 
-    /**
-     * Best-effort employee lookup for response enrichment. Never fails the
-     * request: the Feign fallback returns a placeholder if the service is down.
-     */
     private EmployeeDto resolveEmployee(Long employeeId) {
         try {
             var response = employeeClient.getEmployeeById(employeeId);
