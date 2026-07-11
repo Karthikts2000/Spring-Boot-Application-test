@@ -98,17 +98,17 @@ public class EmployeeController {
         return ResponseEntity.ok(ApiResponse.success("Employee updated successfully", updated));
     }
 
-//     @Operation(summary = "Delete an employee")
-//     @ApiResponses({
-//             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Employee deleted"),
-//             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Employee not found", content = @Content)
-//     })
-//     @DeleteMapping("/{id}")
-//     public ResponseEntity<ApiResponse<Void>> delete(
-//             @Parameter(description = "Employee id", example = "1") @PathVariable Long id) {
-//         employeeService.delete(id);
-//         return ResponseEntity.ok(ApiResponse.success("Employee deleted successfully", null));
-//     }
+    @Operation(summary = "Delete an employee")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Employee deleted"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Employee not found", content = @Content)
+    })
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> delete(
+            @Parameter(description = "Employee id", example = "1") @PathVariable Long id) {
+        employeeService.delete(id);
+        return ResponseEntity.ok(ApiResponse.success("Employee deleted successfully", null));
+    }
 
     @Operation(summary = "Search employees",
             description = "Case-insensitive search across first/last name, email, employee code and designation.")
